@@ -2,7 +2,7 @@
 
 import { applyTheme } from './theme.js';
 import { homeView } from './views/home.js';
-import { cardsView, themeView, themeSessionView, reviewView, dicteeView } from './views/vocab.js';
+import { cardsView, themeView, themeSessionView, reviewView, dicteeView, examView } from './views/vocab.js';
 import { lessonsView, lessonView } from './views/lessons.js';
 import { exerciseSessionView } from './views/exercises.js';
 import { practiceView } from './views/practice.js';
@@ -12,8 +12,9 @@ const ROUTES = [
   [/^#\/$/, homeView, 'home'],
   [/^#\/cartes$/, cardsView, 'cartes'],
   [/^#\/cartes\/([\w-]+)$/, themeView, 'cartes'],
-  [/^#\/cartes\/([\w-]+)\/(apprendre|pratique)$/, themeSessionView, 'cartes'],
+  [/^#\/cartes\/([\w-]+)\/(apprendre|copier|pratique|examen)$/, themeSessionView, 'cartes'],
   [/^#\/revision$/, reviewView, 'home'],
+  [/^#\/examen$/, examView, 'pratique'],
   [/^#\/pratique$/, practiceView, 'pratique'],
   [/^#\/pratique\/([\w-]+)$/, practiceView, 'pratique'],
   [/^#\/dictee$/, dicteeView, 'pratique'],

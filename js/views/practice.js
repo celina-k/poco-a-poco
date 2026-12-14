@@ -22,8 +22,15 @@ function themeCounts(themeId) {
 }
 
 function vocabulary() {
+  const learned = Object.keys(get().words).length;
+  const best = get().tests?.general?.best;
   return `
     <div class="chips">
+      <a class="chip-card" href="#/examen">
+        ${lineDot('--l6', 'E')}
+        <span class="grow"><b>Examen general</b><small>20 mots appris, tous thèmes${best != null ? ` · meilleur : ${Math.round(best * 100)} %` : ''}</small></span>
+        <span class="chip-count">${learned}</span>
+      </a>
       ${THEMES.map(t => {
         const { learned, total } = themeCounts(t.id);
         return `

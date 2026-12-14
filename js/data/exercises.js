@@ -1,3 +1,5 @@
+import { EXERCISES2 } from './exercises-2.js';
+
 // Exercices par cours. On répond toujours en tapant au clavier.
 // t : 'fill' (phrase à trous, ___), 'trad' (traduire en espagnol), 'form' (transformer), 'dict' (écrire ce qu'on entend)
 // q : question · a : réponse(s) acceptée(s) · h : indice (verbe…) · tr : traduction · w : explication · l : consigne
@@ -141,6 +143,7 @@ export const EXERCISES = {
     { t: 'fill', q: 'He ___ en Sevilla.', h: 'vivir', a: 'vivido', tr: 'J\'ai vécu à Séville.', w: 'Verbe en -ir → <b>-ido</b>.' },
     { t: 'trad', q: 'J\'ai mangé.', a: ['he comido', 'yo he comido'], w: '<b>he</b> + comido (-er → -ido).' },
   ],
+  ...EXERCISES2,
 };
 
 export const LABELS = { fill: 'Complète', trad: 'Traduis en espagnol', form: 'Transforme', dict: 'Écris ce que tu entends' };

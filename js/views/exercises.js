@@ -120,7 +120,7 @@ export function exerciseSessionView(root, id) {
     if (checked) { pos++; if (pos < items.length) render(); else finish(); }
     else if (input.value.trim()) check();
   });
-  root.addEventListener('click', e => {
+  root.firstElementChild.addEventListener('click', e => {
     const b = e.target.closest('[data-say]');
     if (b) { e.preventDefault(); speak(b.dataset.say, b.dataset.rate ? Number(b.dataset.rate) : 0.9); }
   });

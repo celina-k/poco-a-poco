@@ -288,6 +288,8 @@ td b { color: var(--brand-text); }
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 18px 54px;
 }
 .face.back { transform: rotateY(180deg); }
+/* La face cachée ne doit pas capter les clics (sinon le bouton Écouter ne répond pas, surtout sur iPhone). */
+.card:not(.flipped) .face.back, .card.flipped .face.front { pointer-events: none; }
 .face .corner { position: absolute; top: 8px; left: 12px; right: 8px; min-height: 40px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .corner .tag { font-size: .85rem; }
 .corner .tag .line-dot { width: 22px; height: 22px; font-size: .72rem; }
@@ -376,3 +378,15 @@ td b { color: var(--brand-text); }
 @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 50%{transform:translateX(5px)} 75%{transform:translateX(-3px)} }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Modes d'un thème (Aprender / Copiar / Practicar / Examen) */
+.modes .row b { font-weight: 900; font-stretch: 72%; text-transform: uppercase; font-size: 1.15rem; letter-spacing: .01em; }
+.modes .row.off { opacity: .5; }
+.modes .row.off:hover { background: none; }
+
+/* Récapitulatif des erreurs d'un examen */
+.recap { width: 100%; max-width: 420px; text-align: left; max-height: 40vh; overflow: auto; }
+.recap .row { border-left: 4px solid var(--ko); }
+.recap .row.almost { border-left-color: var(--warn); }
+.recap .row b { color: var(--brand-text); }
+.recap del { color: var(--ko); }

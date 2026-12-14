@@ -27,9 +27,10 @@ export function toast(message) {
 
 export const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 
-/** Les boutons [data-say] prononcent leur texte en espagnol. */
+/** Les boutons [data-say] prononcent leur texte en espagnol.
+ *  L'écouteur va sur la page affichée (pas sur #app, qui reste entre deux pages : sinon les écouteurs s'empilent). */
 export function bindSpeak(root, speak) {
-  root.addEventListener('click', e => {
+  (root.firstElementChild || root).addEventListener('click', e => {
     const b = e.target.closest('[data-say]');
     if (b) { e.preventDefault(); speak(b.dataset.say); }
   });

@@ -1,5 +1,6 @@
 // Session de cartes : on lit le mot (ou on l'écoute), on tape la réponse, la carte se retourne et corrige.
-// Modes : 'review' (révision du jour), 'practice' (entraînement libre), 'learn' (découverte : on recopie), 'dictee' (on écoute).
+// Modes : 'review' (révision du jour), 'practice' (entraînement libre), 'learn' (découverte : on recopie),
+// 'copy' (recopier librement), 'test' (examen : pas de correction avant la fin), 'dictee' (on écoute).
 
 import { grade, diffHtml, esc, VERDICT } from '../grade.js';
 import { speak, canSpeak } from '../speech.js';
@@ -18,6 +19,9 @@ const verdictHtml = state => `${icon(VERDICT[state][0])}${VERDICT[state][1]}`;
 export function cardSession(root, opts) {
   document.body.classList.add('in-session');
   const { mode } = opts;
+  const copying = mode === 'learn' || mode === 'copy';
+  const testing = mode === 'test';
+  const mistakes = [];
   const queue = opts.items.map(w => ({ w, retry: false }));
   const stats = { correct: 0, total: 0 };
   let pos = 0, checked = false;
@@ -32,9 +36,9 @@ export function cardSession(root, opts) {
       <form class="session-body" autocomplete="off" novalidate>
         <div class="deck"><div class="card"><div class="face front"></div><div class="face back"></div></div></div>
         <input class="field" id="answer" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="done"
-          aria-label="${mode === 'learn' ? 'Recopie le mot en espagnol' : 'Ta réponse en espagnol'}" placeholder="${mode === 'learn' ? 'Recopie le mot…' : 'En espagnol…'}">
-        <div class="actions${mode === 'learn' ? ' single' : ''}">
-          ${mode === 'learn' ? '' : '<button class="btn btn-quiet dunno" type="button">Je ne sais pas</button>'}
+          aria-label="${copying ? 'Recopie le mot en espagnol' : 'Ta réponse en espagnol'}" placeholder="${copying ? 'Recopie le mot…' : 'En espagnol…'}">
+        <div class="actions${copying ? ' single' : ''}">
+          ${copying ? '' : '<button class="btn btn-quiet dunno" type="button">Je ne sais pas</button>'}
           <button class="btn btn-primary submit" type="submit" disabled></button>
         </div>
       </form>
@@ -60,7 +64,7 @@ export function cardSession(root, opts) {
     card.style.transition = '';
     back.innerHTML = '';
 
-    if (mode === 'learn') {
+    if (copying) {
       front.innerHTML = `
         <div class="corner">${tag}${listen}</div>
         <div class="word es">${esc(w.es)}</div>
@@ -80,13 +84,13 @@ export function cardSession(root, opts) {
       front.innerHTML = `
         <div class="corner">${tag}</div>
         <div class="word">${esc(w.fr)}</div>
-        <div class="hint">Écris-le en espagnol</div>`;
+        <div class="hint">${testing ? 'Examen · pas de correction avant la fin' : 'Écris-le en espagnol'}</div>`;
     }
 
     deck.classList.remove('enter'); void deck.offsetWidth; deck.classList.add('enter');
     input.value = ''; input.className = 'field';
     actions.classList.remove('checked');
-    setButton('Vérifier'); submit.disabled = true;
+    setButton(testing ? (pos + 1 < queue.length ? 'Suivant' : 'Terminer') : 'Vérifier'); submit.disabled = true;
     checked = false;
     input.focus({ preventScroll: true });
   }
@@ -100,7 +104,18 @@ export function cardSession(root, opts) {
     else if (r.state === 'almost') detail = `N'oublie pas l'article : <b>${esc(w.es)}</b>`;
     else if (r.state === 'ko' && r.g) detail = `Tu as écrit : <del>${esc(r.g)}</del>`;
 
-    if (mode === 'learn') {
+    if (testing) {
+      // Examen : on note sans montrer la correction, et on passe directement au mot suivant.
+      stats.total++;
+      if (r.state !== 'ko') stats.correct++;
+      if (r.state !== 'ok') mistakes.push({ w, given: given || '', state: r.state });
+      opts.onAnswer?.(w, r.state, true);
+      pos++;
+      if (pos < queue.length) render(); else finish();
+      return;
+    }
+
+    if (copying) {
       const v = front.querySelector('.verdict');
       v.className = 'verdict ' + r.state;
       v.innerHTML = verdictHtml(r.state);
@@ -138,12 +153,13 @@ export function cardSession(root, opts) {
   function finish() {
     $('.track i').style.width = '100%';
     $('.count').textContent = `${queue.length}/${queue.length}`;
-    const d = opts.done(stats);
+    const d = opts.done(stats, mistakes);
     form.outerHTML = `
       <div class="done-state">
         <div class="big" aria-hidden="true"></div>
         <h2>${d.title || '¡Hecho!'}</h2>
         <p>${d.text}</p>
+        ${d.extra || ''}
         ${d.actions}
       </div>`;
     root.querySelector('.done-state .btn')?.focus();
@@ -164,7 +180,7 @@ export function cardSession(root, opts) {
     }
   });
   $('.dunno')?.addEventListener('click', () => { if (!checked) check(null); });
-  root.addEventListener('click', e => {
+  root.firstElementChild.addEventListener('click', e => {
     const b = e.target.closest('[data-say]');
     if (b) { e.preventDefault(); speak(b.dataset.say, b.dataset.rate ? Number(b.dataset.rate) : 0.9); }
   });

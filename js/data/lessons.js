@@ -1,3 +1,5 @@
+import { LINES2, LESSONS2 } from './lessons-2.js';
+
 // Cours de grammaire, niveau débutant (A1-A2), espagnol d'Espagne.
 // Une « ligne » regroupe des cours ; chaque cours est une « station ».
 // Section : { h: titre, p: texte (HTML autorisé), table: [[en-têtes], [ligne], …], ex: [[espagnol, français], …], tip: texte }
@@ -5,6 +7,7 @@
 export const LINES = [
   { id: 'l1', n: 1, c: '--l1', name: 'Lo básico', fr: 'Les bases', lessons: ['pronunciacion', 'articulos', 'plural', 'ser-estar', 'adjetivos', 'preguntas'] },
   { id: 'l2', n: 2, c: '--l3', name: 'Los verbos', fr: 'Les verbes', lessons: ['presente-ar', 'presente-er-ir', 'irregulares', 'gustar', 'ir-a', 'perfecto'] },
+  ...LINES2,
 ];
 
 export const LESSONS = {
@@ -311,4 +314,5 @@ export const LESSONS = {
       },
     ],
   },
+  ...LESSONS2,
 };

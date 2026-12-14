@@ -2,7 +2,7 @@
 // Stratégie « réseau d'abord » : en ligne on a toujours la dernière version, hors ligne on utilise le cache.
 // Pense à incrémenter VERSION quand tu modifies la liste des fichiers.
 
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = `pocoapoco-${VERSION}`;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
@@ -11,6 +11,7 @@ const ASSETS = [
   './js/views/home.js', './js/views/vocab.js', './js/views/session.js', './js/views/lessons.js',
   './js/views/exercises.js', './js/views/settings.js', './js/views/practice.js',
   './js/data/vocab.js', './js/data/lessons.js', './js/data/exercises.js',
+  './js/data/vocab-2.js', './js/data/lessons-2.js', './js/data/exercises-2.js',
 ];
 
 self.addEventListener('install', e => {

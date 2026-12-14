@@ -1,3 +1,5 @@
+import { THEMES2 } from './vocab-2.js';
+
 // Vocabulaire A1-A2 (espagnol d'Espagne).
 // Chaque mot : [français, espagnol, note?, exemple espagnol?, exemple français?]
 // Plusieurs réponses acceptées : séparées par « | » (la première est affichée).
@@ -222,6 +224,8 @@ export const THEMES = [
     ],
   },
 ];
+
+THEMES.push(...THEMES2);
 
 /** Liste à plat de tous les mots, avec un identifiant stable. */
 export const WORDS = THEMES.flatMap(t => t.words.map(([fr, es, note, ex, exfr]) => {

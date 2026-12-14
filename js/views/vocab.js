@@ -57,10 +57,7 @@ export function themeView(root, id) {
       <a class="back" href="#/cartes">${icon('i-back')}Cartes</a>
       <div class="page-title">${lineDot(t.c, t.n)}<h1>${esc(t.name)}</h1></div>
       <p class="subtitle">${esc(t.fr)} · ${s.learned.length}/${s.list.length}</p>
-      <div class="btn-row">
-        ${nextNew ? `<a class="btn btn-primary" href="#/cartes/${t.id}/apprendre">Apprendre ${plural(nextNew, 'nouveau mot', 'nouveaux mots')}</a>` : ''}
-        ${s.learned.length ? `<a class="btn btn-quiet" href="#/cartes/${t.id}/pratique">S'entraîner sur ce thème</a>` : ''}
-      </div>
+      ${modeRows(t, s, nextNew)}
       <section class="block">
         <h2>Les mots</h2>
         <div class="words">
@@ -82,7 +79,50 @@ export function themeView(root, id) {
   bindSpeak(root, speak);
 }
 
-/* ---------- #/cartes/:id/apprendre et /pratique ---------- */
+/** Les 4 façons de travailler un thème. */
+function modeRows(t, s, nextNew) {
+  const best = get().tests?.[t.id]?.best;
+  const row = (href, name, sub, on = true) => on
+    ? `<a class="row mode" href="${href}"><span class="grow"><b>${name}</b><small>${sub}</small></span>${icon('i-chev')}</a>`
+    : `<div class="row mode off"><span class="grow"><b>${name}</b><small>${sub}</small></span></div>`;
+  return `
+    <div class="rows modes">
+      ${row(`#/cartes/${t.id}/apprendre`, 'Aprender', nextNew ? `Découvrir ${plural(nextNew, 'nouveau mot', 'nouveaux mots')} · ils entrent dans ta révision` : 'Tous les mots sont appris', !!nextNew)}
+      ${row(`#/cartes/${t.id}/copier`, 'Copiar', `Recopier les ${s.list.length} mots, le mot est affiché`)}
+      ${row(`#/cartes/${t.id}/pratique`, 'Practicar', s.learned.length ? `Traduire tes ${plural(s.learned.length, 'mot appris', 'mots appris')}, avec correction` : "Apprends d'abord quelques mots", !!s.learned.length)}
+      ${row(`#/cartes/${t.id}/examen`, 'Examen', `${s.list.length} mots, note à la fin${best != null ? ` · meilleur : ${Math.round(best * 100)} %` : ''}`)}
+    </div>`;
+}
+
+/** Récapitulatif des erreurs à la fin d'un examen. */
+function mistakesHtml(mistakes) {
+  if (!mistakes.length) return '';
+  return `
+    <div class="rows recap">
+      ${mistakes.map(m => `
+        <div class="row ${m.state}">
+          <span class="grow"><b>${esc(m.w.es)}</b><small>${esc(m.w.fr)}${m.given ? ` · tu as écrit <del>${esc(m.given)}</del>` : ' · pas de réponse'}</small></span>
+        </div>`).join('')}
+    </div>`;
+}
+
+function examDone(st, mistakes, id, again, back) {
+  const score = st.total ? st.correct / st.total : 0;
+  const s = get();
+  s.tests ||= {};
+  const prev = s.tests[id]?.best ?? 0;
+  s.tests[id] = { best: Math.max(prev, score), last: score, u: Date.now() };
+  markActivity(); save();
+  const pct = Math.round(score * 100);
+  return {
+    title: `${pct} %`,
+    text: `${st.correct} sur ${st.total}${score > prev && prev ? ' · nouveau record' : ''}.${mistakes.length ? ' À revoir :' : ' Aucune erreur, ¡enhorabuena!'}`,
+    extra: mistakesHtml(mistakes),
+    actions: `<a class="btn btn-primary" href="${again}" data-reload>Repasser l'examen</a><a class="btn btn-quiet" href="${back}">Retour</a>`,
+  };
+}
+
+/* ---------- #/cartes/:id/apprendre, /copier, /pratique, /examen ---------- */
 export function themeSessionView(root, id, kind) {
   const t = THEME_BY_ID[id];
   if (!t) { location.replace('#/cartes'); return; }
@@ -104,6 +144,24 @@ export function themeSessionView(root, id, kind) {
             <a class="btn btn-quiet" href="#/">Retour à l'accueil</a>`,
         };
       },
+    });
+  }
+
+  if (kind === 'copier') {
+    return cardSession(root, {
+      items: s.list, mode: 'copy', exitHref: back,
+      onAnswer: (w, state, first) => { if (first) { markActivity(); save(); } },
+      done: st => ({
+        text: `${st.correct} sur ${st.total} bien recopiés. Recopier ne change pas ton planning de révision.`,
+        actions: `<a class="btn btn-primary" href="#/cartes/${t.id}/copier" data-reload>Recommencer</a><a class="btn btn-quiet" href="${back}">Retour au thème</a>`,
+      }),
+    });
+  }
+
+  if (kind === 'examen') {
+    return cardSession(root, {
+      items: shuffle(s.list), mode: 'test', exitHref: back,
+      done: (st, mistakes) => examDone(st, mistakes, t.id, `#/cartes/${t.id}/examen`, back),
     });
   }
 
@@ -169,5 +227,26 @@ export function dicteeView(root, themeId = 'mes-mots') {
       text: `${st.correct} sur ${st.total} mots bien écrits.`,
       actions: `<a class="btn btn-primary" href="#/dictee/${themeId}" data-reload>Nouvelle dictée</a><a class="btn btn-quiet" href="${back}">Choisir un autre thème</a>`,
     }),
+  });
+}
+
+/* ---------- #/examen : 20 mots appris, tous thèmes confondus ---------- */
+export function examView(root) {
+  const words = get().words;
+  const learned = WORDS.filter(w => words[w.id]);
+  if (learned.length < 5) {
+    root.innerHTML = `
+      <div class="session"><div class="done-state">
+        <div class="big" aria-hidden="true"></div>
+        <h2>Pas encore</h2>
+        <p>Apprends au moins 5 mots pour passer l'examen général.</p>
+        <a class="btn btn-primary" href="#/cartes">Apprendre des mots</a>
+      </div></div>`;
+    return;
+  }
+  const back = '#/pratique/vocabulaire';
+  return cardSession(root, {
+    items: shuffle(learned).slice(0, 20), mode: 'test', exitHref: back,
+    done: (st, mistakes) => examDone(st, mistakes, 'general', '#/examen', back),
   });
 }
