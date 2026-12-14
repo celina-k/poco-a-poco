@@ -3,6 +3,7 @@
 import { get, setSetting, exportJSON, importJSON, reset, today } from '../storage.js';
 import { icon, toast, plural } from '../ui.js';
 import { applyTheme } from '../theme.js';
+import { speak, voiceInfo } from '../speech.js';
 
 export function settingsView(root) {
   const s = get();
@@ -39,6 +40,12 @@ export function settingsView(root) {
       </section>
 
       <section class="block">
+        <h2>Voz</h2>
+        <button class="btn btn-quiet" type="button" id="test-voice">${icon('i-sound')}Tester la voix</button>
+        <p class="intro" id="voice-info" style="margin-top:12px"></p>
+      </section>
+
+      <section class="block">
         <h2>Ma progression</h2>
         <p class="intro">${plural(learned, 'mot appris', 'mots appris')} · ${plural(days, 'jour de travail', 'jours de travail')}.</p>
       </section>
@@ -70,6 +77,14 @@ export function settingsView(root) {
     applyTheme();
     root.querySelectorAll('[data-theme-choice]').forEach(x => x.setAttribute('aria-pressed', x === b));
   }));
+
+  const showVoice = () => { root.querySelector('#voice-info').textContent = voiceInfo().text; };
+  showVoice();
+  setTimeout(showVoice, 800); // les voix se chargent parfois après coup
+  root.querySelector('#test-voice').addEventListener('click', () => {
+    speak('Hola, ¿qué tal? Estoy aprendiendo español.');
+    showVoice();
+  });
 
   const accentsHelp = () => {
     root.querySelector('#accents-help').textContent = get().settings.strictAccents
