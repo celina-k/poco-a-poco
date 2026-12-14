@@ -30,10 +30,9 @@ export function cardSession(root, opts) {
         <span class="count"></span>
       </div>
       <form class="session-body" autocomplete="off" novalidate>
-        <div class="tag"></div>
         <div class="deck"><div class="card"><div class="face front"></div><div class="face back"></div></div></div>
-        <label class="label" for="answer">${mode === 'learn' ? 'Recopie le mot en espagnol' : 'Ta réponse'}</label>
-        <input class="field" id="answer" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="done" placeholder="En espagnol…">
+        <input class="field" id="answer" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="done"
+          aria-label="${mode === 'learn' ? 'Recopie le mot en espagnol' : 'Ta réponse en espagnol'}" placeholder="${mode === 'learn' ? 'Recopie le mot…' : 'En espagnol…'}">
         <div class="actions${mode === 'learn' ? ' single' : ''}">
           ${mode === 'learn' ? '' : '<button class="btn btn-quiet dunno" type="button">Je ne sais pas</button>'}
           <button class="btn btn-primary submit" type="submit" disabled></button>
@@ -50,7 +49,8 @@ export function cardSession(root, opts) {
   function render() {
     const { w } = queue[pos];
     const theme = THEME_BY_ID[w.theme];
-    $('.tag').innerHTML = `${lineDot(theme.c, theme.n)}<span>${esc(theme.name)}</span>`;
+    const tag = `<span class="tag">${lineDot(theme.c, theme.n)}<span>${esc(theme.name)}</span></span>`;
+    const listen = canSpeak ? `<button class="speak-mini" type="button" data-say="${esc(w.es)}" aria-label="Écouter">${icon('i-sound')}</button>` : '';
     $('.count').textContent = `${pos + 1}/${queue.length}`;
     $('.track i').style.width = `${(pos / queue.length) * 100}%`;
 
@@ -62,30 +62,29 @@ export function cardSession(root, opts) {
 
     if (mode === 'learn') {
       front.innerHTML = `
-        <div class="corner"><span class="label">Nouveau mot</span></div>
+        <div class="corner">${tag}${listen}</div>
         <div class="word es">${esc(w.es)}</div>
         <div class="word-sub">${esc(w.fr)}</div>
         ${w.note ? `<div class="note">${esc(w.note)}</div>` : ''}
         ${w.ex ? `<div class="example"><p>${esc(w.ex)}</p><small>${esc(w.exfr)}</small></div>` : ''}
-        ${canSpeak ? `<button class="say" type="button" data-say="${esc(w.es)}">${icon('i-sound')}Écouter</button>` : ''}
         <div class="verdict"></div>`;
       speak(w.es);
     } else if (mode === 'dictee') {
       front.innerHTML = `
-        <div class="corner"><span class="label">Dictée</span></div>
+        <div class="corner">${tag}</div>
         <button class="say big" type="button" data-say="${esc(w.es)}">${icon('i-sound')}Écouter</button>
         <button class="say" type="button" data-say="${esc(w.es)}" data-rate="0.6">Plus lentement</button>
         <div class="hint">Écris ce que tu entends</div>`;
       setTimeout(() => speak(w.es), 250);
     } else {
       front.innerHTML = `
-        <div class="corner"><span class="label">Français</span></div>
+        <div class="corner">${tag}</div>
         <div class="word">${esc(w.fr)}</div>
         <div class="hint">Écris-le en espagnol</div>`;
     }
 
     deck.classList.remove('enter'); void deck.offsetWidth; deck.classList.add('enter');
-    input.value = ''; input.className = 'field'; input.readOnly = false;
+    input.value = ''; input.className = 'field';
     actions.classList.remove('checked');
     setButton('Vérifier'); submit.disabled = true;
     checked = false;
@@ -107,13 +106,13 @@ export function cardSession(root, opts) {
       v.innerHTML = verdictHtml(r.state);
     } else {
       back.innerHTML = `
-        <div class="corner"><span class="label">Español</span></div>
+        <div class="corner"><span class="tag">${lineDot(THEME_BY_ID[w.theme].c, THEME_BY_ID[w.theme].n)}<span>${esc(THEME_BY_ID[w.theme].name)}</span></span>
+          ${canSpeak ? `<button class="speak-mini" type="button" data-say="${esc(w.es)}" aria-label="Écouter">${icon('i-sound')}</button>` : ''}</div>
         <div class="word es">${esc(w.es)}</div>
         <div class="word-sub">${esc(w.fr)}</div>
         ${w.note ? `<div class="note">${esc(w.note)}</div>` : ''}
         <div class="typed">${detail}</div>
         ${w.ex ? `<div class="example"><p>${esc(w.ex)}</p><small>${esc(w.exfr)}</small></div>` : ''}
-        ${canSpeak ? `<button class="say" type="button" data-say="${esc(w.es)}">${icon('i-sound')}Écouter</button>` : ''}
         <div class="verdict ${r.state}">${verdictHtml(r.state)}</div>`;
       card.classList.add('flipped');
     }
@@ -127,12 +126,13 @@ export function cardSession(root, opts) {
     if (r.state === 'ko' && !item.retry && mode !== 'dictee') queue.push({ w, retry: true });
     if (r.state === 'ko') navigator.vibrate?.([10, 40, 10]);
 
+    // Le champ garde le focus : le clavier du téléphone reste ouvert, Entrée passe à la suite.
     input.className = 'field ' + r.state;
-    input.readOnly = true;
+    lockedValue = input.value;
     actions.classList.add('checked');
     setButton('Continuer'); submit.disabled = false;
     checked = true;
-    submit.focus({ preventScroll: true });
+    input.focus({ preventScroll: true });
   }
 
   function finish() {
@@ -149,7 +149,11 @@ export function cardSession(root, opts) {
     root.querySelector('.done-state .btn')?.focus();
   }
 
-  input.addEventListener('input', () => { if (!checked) submit.disabled = !input.value.trim(); });
+  let lockedValue = '';
+  input.addEventListener('input', () => {
+    if (checked) input.value = lockedValue; // réponse figée après correction
+    else submit.disabled = !input.value.trim();
+  });
   form.addEventListener('submit', e => {
     e.preventDefault();
     if (checked) {

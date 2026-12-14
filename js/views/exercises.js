@@ -29,10 +29,8 @@ export function exerciseSessionView(root, id) {
       <form class="session-body" autocomplete="off" novalidate>
         <span class="label ex-label"></span>
         <div class="ex-head"></div>
-        <label class="label" for="ex-answer">Ta réponse</label>
-        <input class="field" id="ex-answer" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="done" placeholder="…">
+        <input class="field" id="ex-answer" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="done" aria-label="Ta réponse" placeholder="Ta réponse…">
         <div class="correction" role="status" aria-live="polite"></div>
-        <div class="spacer"></div>
         <button class="btn btn-primary submit" type="submit" disabled></button>
       </form>
     </div>`;
@@ -64,7 +62,7 @@ export function exerciseSessionView(root, id) {
     }
     $('.ex-head').innerHTML = head;
 
-    input.value = ''; input.className = 'field'; input.readOnly = false;
+    input.value = ''; input.className = 'field';
     corr.className = 'correction'; corr.innerHTML = '';
     setButton('Vérifier'); submit.disabled = true;
     checked = false;
@@ -85,12 +83,12 @@ export function exerciseSessionView(root, id) {
     if (x.w) body += `<span>${x.w}</span>`;
     if (r.state !== 'ko') correct++; else navigator.vibrate?.([10, 40, 10]);
 
-    input.className = 'field ' + r.state; input.readOnly = true;
+    input.className = 'field ' + r.state; lockedValue = input.value;
     corr.className = 'correction ' + r.state;
     corr.innerHTML = `<span class="title">${icon(VERDICT[r.state][0])}${title}</span>${body}`;
     setButton('Continuer');
     checked = true;
-    submit.focus({ preventScroll: true });
+    input.focus({ preventScroll: true });
   }
 
   function finish() {
@@ -112,7 +110,11 @@ export function exerciseSessionView(root, id) {
       </div>`;
   }
 
-  input.addEventListener('input', () => { if (!checked) submit.disabled = !input.value.trim(); });
+  let lockedValue = '';
+  input.addEventListener('input', () => {
+    if (checked) input.value = lockedValue;
+    else submit.disabled = !input.value.trim();
+  });
   form.addEventListener('submit', e => {
     e.preventDefault();
     if (checked) { pos++; if (pos < items.length) render(); else finish(); }

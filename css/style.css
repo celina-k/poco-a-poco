@@ -268,39 +268,44 @@ td b { color: var(--brand-text); }
 
 /* ---------- Session ---------- */
 .session { max-width: 560px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
-.session-top { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px; }
+.session-top { display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px; }
 .track { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .track i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .35s ease; }
 .count { font-weight: 800; font-stretch: 72%; font-size: 1rem; min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
-.session-body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 6px 16px 18px; }
+.session-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 14px 18px; }
 .tag { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .tag .line-dot { width: 26px; height: 26px; font-size: .8rem; }
 
-.deck { flex: 1; min-height: 300px; position: relative; perspective: 1200px; }
-@media (min-width: 600px) { .deck { flex: 0 0 380px; } }
+/* Carte de hauteur fixe, en haut de l'écran : avec le clavier ouvert, carte + champ + boutons restent visibles. */
+.deck { flex: none; height: 268px; position: relative; perspective: 1200px; }
+@media (min-width: 700px) and (min-height: 760px) { .deck { height: 340px; } }
 .deck.enter { animation: rise .3s ease-out; }
 .card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.9,.25,1); }
 .card.flipped { transform: rotateY(180deg); }
 .face {
   position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 44px 22px 56px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 18px 54px;
 }
 .face.back { transform: rotateY(180deg); }
-.face .corner { position: absolute; top: 16px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; }
-.word { font-weight: 900; font-stretch: 72%; font-size: clamp(2.2rem, 10vw, 2.9rem); line-height: .98; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.face .corner { position: absolute; top: 8px; left: 12px; right: 8px; min-height: 40px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.corner .tag { font-size: .85rem; }
+.corner .tag .line-dot { width: 22px; height: 22px; font-size: .72rem; }
+.corner .speak-mini { width: 40px; height: 40px; }
+.word { font-weight: 900; font-stretch: 72%; font-size: clamp(2rem, 9vw, 2.6rem); line-height: .98; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .face .word.es { color: var(--brand-text); }
-.word-sub { margin-top: 10px; font-size: .95rem; color: var(--ink-2); }
-.hint { margin-top: 14px; color: var(--ink-2); font-size: .9rem; }
-.note { margin-top: 8px; font-size: .8rem; color: var(--ink-2); font-weight: 600; }
-.typed { margin-top: 10px; font-size: .9rem; color: var(--ink-2); }
+.word-sub { margin-top: 6px; font-size: .95rem; color: var(--ink-2); }
+.hint { margin-top: 10px; color: var(--ink-2); font-size: .9rem; }
+.note { margin-top: 4px; font-size: .8rem; color: var(--ink-2); font-weight: 600; }
+.typed { margin-top: 6px; font-size: .9rem; color: var(--ink-2); }
 .typed:empty { display: none; }
 .typed del, .diff del { color: var(--ko); text-decoration-thickness: 2px; }
 .typed mark, .diff mark { background: var(--warn); color: #111; padding: 0 1px; border-radius: 2px; }
 .typed b { color: var(--ink); }
-.example { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); width: 100%; }
+.example { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); width: 100%; }
 .example p { margin: 0 0 2px; font-weight: 600; }
-.example small { color: var(--ink-2); }
+.example small { color: var(--ink-2); font-size: .82rem; }
+.example p { font-size: .92rem; }
 .say {
   margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
   border: 1.5px solid var(--line); background: none; color: var(--ink); border-radius: 999px; font-weight: 700; cursor: pointer;
