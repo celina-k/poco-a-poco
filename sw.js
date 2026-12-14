@@ -2,7 +2,7 @@
 // Stratégie « réseau d'abord » : en ligne on a toujours la dernière version, hors ligne on utilise le cache.
 // Pense à incrémenter VERSION quand tu modifies la liste des fichiers.
 
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `pocoapoco-${VERSION}`;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/style.css',

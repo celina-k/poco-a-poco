@@ -390,3 +390,38 @@ td b { color: var(--brand-text); }
 .recap .row.almost { border-left-color: var(--warn); }
 .recap .row b { color: var(--brand-text); }
 .recap del { color: var(--ko); }
+
+/* ---------- Sessions plus compactes sur téléphone ---------- */
+@media (max-width: 699px) {
+  .session-top { padding: 4px 8px 0; }
+  .session-top .icon-btn { width: 40px; height: 40px; }
+  .session-body { gap: 8px; padding: 2px 12px 12px; }
+  .deck { height: 228px; }
+  .face { padding: 40px 14px 40px; }
+  .face .corner { top: 4px; left: 10px; right: 4px; min-height: 36px; }
+  .corner .speak-mini { width: 36px; height: 36px; }
+  .corner .tag { font-size: .78rem; }
+  .corner .tag .line-dot { width: 20px; height: 20px; font-size: .68rem; }
+  .word { font-size: clamp(1.6rem, 7.5vw, 2.1rem); }
+  .word-sub { margin-top: 4px; font-size: .88rem; }
+  .hint { margin-top: 6px; font-size: .85rem; }
+  .note { font-size: .76rem; }
+  .typed { margin-top: 4px; font-size: .84rem; }
+  .example { margin-top: 6px; padding-top: 6px; }
+  .example p { font-size: .84rem; }
+  .example small { font-size: .76rem; }
+  .verdict { min-height: 34px; font-size: .74rem; }
+  .say { margin-top: 8px; min-height: 36px; padding: 0 12px; font-size: .9rem; }
+  .say.big { min-height: 50px; padding: 0 20px; font-size: 1rem; }
+  .say.big .icon { width: 24px; height: 24px; }
+  .field { min-height: 48px; font-size: 1.1rem; padding: 0 14px; }
+  .session-body .btn { min-height: 46px; }
+  .ex-head { gap: 6px; margin-bottom: 2px; }
+  .prompt { font-size: 1.3rem; }
+  .plate b { font-size: 1rem; padding: 3px 8px; }
+  .correction { padding: 10px 12px; gap: 4px; font-size: .88rem; }
+  .correction .diff { font-size: 1rem; }
+  .done-state { gap: 10px; padding: 16px; }
+  .done-state .big { width: 56px; height: 56px; border-width: 7px; }
+  .done-state h2 { font-size: 2rem; }
+}
