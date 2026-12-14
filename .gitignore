@@ -1,0 +1,9 @@
+# Fichiers de travail, hors appli
+test.py
+demo-palette.html
+
+# Système / éditeur
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/settings.local.json
